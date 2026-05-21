@@ -32,7 +32,8 @@ const Signup = () => {
             return handleError('Please Mention all fields!!')
         }
         try{
-            const url = "http://localhost:8080/auth/signup"
+            // const url = "http://localhost:8080/auth/signup"
+            const url = "https://dockerproject-8855.onrender.com/auth/signup"
             const response  =  await fetch(url, {method: "POST", headers: {'Content-Type': 'application/json'}, body: JSON.stringify(signupInfo)})
      
             const result  = await response.json();

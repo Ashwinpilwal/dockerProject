@@ -1,0 +1,87 @@
+# Why we declare variables in .env?
+----->Your MongoDB URL contains: Username, Password, Database name
+      If you put it inside code:
+
+      ❌ Anyone who sees your GitHub repo can steal your database
+      ❌ Your database can be hacked, deleted, or misused
+      ❌ Leaked credentials = big security risk
+
+         .env protects sensitive info because:
+
+      ✔ .env is ignored by GitHub (.gitignore)
+      ✔ Your secrets never get uploaded anywhere
+
+# Why we make a cluster and then connect it to MongoDB compass and then connect it to VsCode? 
+----->We create a Cluster to store the data,
+      connect it to Compass to view/manage data easily,
+      and connect it to VS Code so our app can use that data.
+         
+         Cluster → Actual online database
+         Compass → GUI to view/edit the database
+         VS Code → App code that connects to the cluster and performs CRUD
+
+
+# Why we use /models/db.js (or /config/db.js) for database connection?
+----->Because we want ONE place in our project that handles the database connection. This makes the project clean, safe, and easy to maintain.
+      If you connect the database inside every model or route, you will create many connections → your app will slow down or crash.
+      If database URL or password changes, you only update one file (db.js), not 10 different files.
+    
+    #Why Inside the Models folder?
+    ------>👉 We actually SHOULDN’T put it inside /models.
+           👉 Correct place is /config/db.js.
+
+            But many beginners or tutorials put it inside /models just for convenience. "Models deal with database → so put DB connection here."
+
+#  Why we use router?
+----->We use express.Router() to break our routes into separate, 
+      organized modules instead of writing everything inside index.js.
+      Router creates a mini express app that allows us to group related 
+      routes (auth, users, posts, etc.), keep the code clean, maintainable,
+      and professional.
+
+    #why using router when we use components?
+    ----->Components create the UI.
+          Router decides which component to show based on the URL.
+
+          Without Router → you cannot navigate between pages.
+          With Router → login page, home page, signup page all work properly.
+
+# What is Joi?
+----->Joi is a data validation library for Node.js.
+      It helps you check whether the data sent by the user (like email, password, username) is valid, correct, safe, and in the right format before saving it to the database.
+
+# What is use of Secret Key in jwt?
+
+#  {{{Many Question about JWT and answers from chatgpt chat}}}
+
+# Where we save JWT, so that we can verify it?
+-----> We save JWT in Frontend(At client side in the form of cookie, localstorage, or memory), and avoid saving it in backend.
+     # Why JWT should not be stored in the backend and only be stored in frontend?
+      ----->If backend stored tokens:
+            signIn for 100 users = store 100 tokens
+            multiple servers → very hard
+
+#How to verify the JWT token in another file?
+----->The token comes from the client (frontend → backend)
+      The frontend sends the token in headers
+      The file (middleware) receives that token
+      That file has access to the same secret (process.env.JWT_SECRET)
+      It can verify using that secret
+      Done.
+
+# What is req.user?
+----->We add a new property called user into req.
+      It was not originally present, we create it.
+      req (request) is an object that travels through Express from middleware → route.
+      We are attaching the decoded user info to req.user.
+      It means any route after this middleware can use the logged-in user data.
+            # Why do we do req.user = decoded (In middleware/authValidation)?
+            ----->So that in the next function (the controller or route handler), we can access the user details easily.
+                  # How other middlewares access req.user?
+                  -----> DataFLow: Client Request → ensureAuthenticated → next() → ProductRouter → controller/route
+                        Middleware adds req.user
+                        next() passes the same req object to the next handler
+                        So all routes after middleware can use req.user
+                  👉 We decode the token once, save its data in req.user, and all future routes can know who the user is
+
+                  
